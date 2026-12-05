@@ -3695,6 +3695,7 @@ function startBrutalMode(size) {
     label: '⚔️ Brutal ' + draw.length,
     kind: 'brutal',
   };
+  document.getElementById('mock-total').textContent = draw.length;
   document.getElementById('mock-banner').style.display = 'flex';
   document.getElementById('mock-timer').textContent = 'Untimed';
   updateMockAnswered();
