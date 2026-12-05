@@ -4536,31 +4536,19 @@ document.getElementById('back-to-top').addEventListener('click', () => {
 });
 
 // ===== Progress view =====
-const OBJ_LABELS = {
-  'D1.1':'Decomposition & ownership split','D1.2':'Production readiness gates','D1.3':'Pattern selection',
-  'D1.4':'Multi-agent justification','D1.5':'Decomposition for diagnosability','D1.6':'Constraint-driven tradeoffs',
-  'D1.7':'Retrieval vs. live state','D1.8':'Capability & tool scoping','D1.9':'Workflow vs. agent fit',
-  'D1.10':'Multi-agent vs. single-agent','D1.11':'Pattern-to-scenario matching',
-  'D2.1':'Per-step model selection','D2.2':'Prompt vs. enforced control','D2.3':'Prompt technique selection',
-  'D2.4':'Long-session context management','D2.5':'Prompt & Skill reuse','D2.6':'Context loading strategy',
-  'D2.7':'Prompt caching','D2.8':'System prompt consistency',
-  'D3.1':'Tool surface & discovery','D3.2':'Authorization patterns','D3.3':'Accuracy-latency tradeoffs',
-  'D3.4':'Observability instrumentation','D3.5':'Chunking & context loss','D3.6':'Retrieval strategy matching',
-  'D3.7':'MCP vs. direct integration','D3.8':'Progressive vs. monolithic context','D3.9':'Index freshness',
-  'D3.10':'Tool selection accuracy','D3.11':'Progressive discovery tradeoffs','D3.12':'Connection mechanism selection',
-  'D4.1':'Eval tradeoff analysis','D4.2':'Grader calibration','D4.3':'Pre-rollout gates',
-  'D4.4':'Failure diagnosis matching','D4.5':'Cost optimization','D4.6':'Trace completeness',
-  'D4.7':'Quality drift detection','D4.8':'Eval framework design','D4.9':'Intermittent failure diagnosis',
-  'D4.10':'System issue classification',
-  'D5.1':'Prompt-only enforcement gaps','D5.2':'Risk category classification','D5.3':'Review routing design',
-  'D5.4':'Data erasure completeness','D5.5':'Fairness & disparate impact','D5.6':'Regulatory transparency',
-  'D5.7':'Compliance evidence','D5.8':'Prompt injection defense','D5.9':'Risk-control matching',
-  'D6.1':'Discovery requirements','D6.2':'Design rationale','D6.3':'SLA definition',
-  'D6.4':'Handoff completeness','D6.5':'Lifecycle stage matching','D6.6':'Business outcome reporting',
-  'D6.7':'Discovery phase outputs','D6.8':'Scope change management','D6.9':'Lifecycle phase classification',
-  'D7.1':'Config enforcement hierarchy','D7.2':'Productivity metric validity','D7.3':'Recurring failure debugging',
-  'D7.4':'Team tooling governance'
-};
+// Exam Guide v1.1 (exams from 7 Dec 2026) — the 39 skills the heatmap tracks.
+const V11_SKILLS = {'D1.1':'Task Delegation Between Claude and Humans','D1.2':'End-to-End Architecture Evaluation','D1.3':'Architectural Pattern Selection','D1.4':'Orchestrator and Subagent Decomposition','D1.5':'Value-Based Architectural Decisions','D1.6':'Deployment Surface and Agent Runtime Selection','D2.1':'Model Tier Selection','D2.2':'System Prompt Diagnosis and Revision','D2.3':'Prompting Technique Selection','D2.4':'Context Composition and Token Economics','D2.5':'Cache Breakpoints and Reusable Packaging','D2.6':'Reasoning Effort and Context Lifecycle','D3.1':'Least-Privilege Tool Configuration','D3.2':'Authentication and Authorization Posture','D3.3':'Relieving the Binding Performance Constraint','D3.4':'Instrumentation and Monitoring Gaps','D3.5':'Retrieval Architecture Selection','D3.6':'Connection Mechanism Selection','D3.7':'Progressive Discovery vs. Monolithic Context Loading','D3.8':'Production Reliability Controls','D4.1':'Evaluation Coverage Gaps','D4.2':'Deriving Evaluations from Business Processes','D4.3':'LLM-as-Judge Design and Bias','D4.4':'Experimental Design for Configuration Comparison','D4.5':'Root-Cause Isolation from Logs and Traces','D4.6':'Cost and Latency Optimization','D4.7':'Model Version Migration','D5.1':'Guardrail Placement','D5.2':'Prompt Injection Surface and Controls','D5.3':'Risk Assessment and Ranking','D5.4':'Human-in-the-Loop Checkpoints','D5.5':'Architectural Controls for Compliance Obligations','D5.6':'Bias Source Identification and Mitigation','D6.1':'Unsupportable Commitments in Requirements and SLAs','D6.2':'Architecture Decision Records','D6.3':'Operational Handoff Completeness','D7.1':'Packaging and Distributing Claude Code Workflows','D7.2':'Agent SDK and Claude Code Configuration','D7.3':'Accountability for AI-Generated Code'};
+// Legacy 63-objective keys → nearest v1.1 skill (approximate; v1.1 questions map exactly by topic).
+const LEGACY_OBJ_TO_V11 = {'D1.1':'D1.1','D1.2':'D1.2','D1.3':'D1.3','D1.4':'D1.4','D1.5':'D1.4','D1.6':'D1.5','D1.7':'D3.5','D1.8':'D3.1','D1.9':'D1.3','D1.10':'D1.4','D1.11':'D1.3','D2.1':'D2.1','D2.2':'D5.1','D2.3':'D2.3','D2.4':'D2.6','D2.5':'D2.5','D2.6':'D2.4','D2.7':'D2.5','D2.8':'D2.2','D3.1':'D3.1','D3.2':'D3.2','D3.3':'D3.3','D3.4':'D3.4','D3.5':'D3.5','D3.6':'D3.5','D3.7':'D3.6','D3.8':'D3.7','D3.9':'D3.5','D3.10':'D3.1','D3.11':'D3.7','D3.12':'D3.6','D4.1':'D4.2','D4.2':'D4.3','D4.3':'D4.2','D4.4':'D4.5','D4.5':'D4.6','D4.6':'D4.5','D4.7':'D4.1','D4.8':'D4.2','D4.9':'D4.5','D4.10':'D4.5','D5.1':'D5.1','D5.2':'D5.3','D5.3':'D5.4','D5.4':'D5.5','D5.5':'D5.6','D5.6':'D5.5','D5.7':'D5.5','D5.8':'D5.2','D5.9':'D5.3','D6.1':'D6.1','D6.2':'D6.2','D6.3':'D6.1','D6.4':'D6.3','D6.5':'D6.3','D6.6':'D6.2','D6.7':'D6.1','D6.8':'D6.1','D6.9':'D6.3','D7.1':'D7.1','D7.2':'D7.3','D7.3':'D7.2','D7.4':'D7.1'};
+const OFFICIAL_SKILL = {'OFQ001':'D3.1','OFQ002':'D2.5','OFQ003':'D4.5','OFQ004':'D1.6','OFQ005':'D3.8','OFQ006':'D5.4'};
+const V11_NAME_TO_ID = Object.fromEntries(Object.entries(V11_SKILLS).map(([id, name]) => [name, id]));
+function questionSkillId(q) {
+  if (OFFICIAL_SKILL[q.id]) return OFFICIAL_SKILL[q.id];
+  const topic = q.topic || '';
+  if (topic.startsWith('v1.1 — ')) return V11_NAME_TO_ID[topic.slice(7)] || null;
+  const legacy = topicToObjKey(topic, q.domain);
+  return legacy ? (LEGACY_OBJ_TO_V11[legacy] || null) : null;
+}
 
 function topicToObjKey(topic, domain) {
   // Handles both "D1 — 1.1 ..." (newer questions) and bare "1.1 — ..." (Q001-Q200,
@@ -4843,21 +4831,21 @@ function renderProgress() {
     </table>
   </div>` : '';
 
-  // Objective heatmap
+  // v1.1 skill heatmap (39 skills)
   const objStats = {};
-  Object.keys(OBJ_LABELS).forEach(k => { objStats[k] = {t:0,c:0,ans:0}; });
+  Object.keys(V11_SKILLS).forEach(k => { objStats[k] = {t:0,c:0,ans:0}; });
   QUESTIONS.forEach(q => {
-    const key = topicToObjKey(q.topic || '', q.domain);
+    const key = questionSkillId(q);
     if (!key || !objStats[key]) return;
     objStats[key].t++;
     const p = progress[q.id];
     if (p) { objStats[key].ans++; if (p.correct) objStats[key].c++; }
   });
-  const heatmapCells = Object.keys(OBJ_LABELS).map(key => {
+  const heatmapCells = Object.keys(V11_SKILLS).map(key => {
     const s = objStats[key];
     const pctV = s.ans ? Math.round(100*s.c/s.ans) : null;
     const cls = pctV === null ? 'heat-none' : pctV >= 75 ? 'heat-ok' : pctV >= 50 ? 'heat-mid' : 'heat-low';
-    return `<div class="obj-cell ${cls}" title="${OBJ_LABELS[key]} (${s.ans}/${s.t} done)">
+    return `<div class="obj-cell ${cls}" title="${V11_SKILLS[key]} (${s.ans}/${s.t} done)">
       <div class="obj-id">${key}</div>
       <div class="obj-pct">${pctV !== null ? pctV+'%' : '—'}</div>
       <div class="obj-count">${s.ans}/${s.t}</div>
@@ -5017,7 +5005,7 @@ function renderProgress() {
       </div>`;
     })()}
     <div class="progress-row">
-      <h3>63-Objective Mastery Heatmap <span style="font-size:11px;color:var(--muted);font-weight:400">— green ≥75% · yellow 50–74% · red &lt;50%</span></h3>
+      <h3>v1.1 Skill Mastery Heatmap (39 skills) <span style="font-size:11px;color:var(--muted);font-weight:400">— green ≥75% · yellow 50–74% · red &lt;50% · hover for the skill name · older questions are mapped to their nearest v1.1 skill</span></h3>
       <div class="obj-heatmap">${heatmapCells}</div>
     </div>
     <div class="progress-row">
